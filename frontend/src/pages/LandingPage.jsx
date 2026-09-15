@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   GraduationCap, MessageSquare, FileText, Layers, BookOpen,
-  ArrowRight, Menu, X, Github, Twitter, Linkedin,
+  ArrowRight, Menu, X, Github, Linkedin,
   Zap, ShieldCheck, Infinity as InfinityIcon,
 } from 'lucide-react';
 
@@ -296,9 +296,6 @@ const LandingPage = () => {
             <Link to="/register" className="btn-primary bg-cream-50 text-ink-900 hover:bg-cream-100 text-sm px-5 py-3">
               Get started free <ArrowRight size={16} />
             </Link>
-            <a href="mailto:hello@studybuddy.app" className="btn-ghost text-cream-50/80 hover:text-cream-50 hover:bg-white/5 text-sm px-5 py-3">
-              Or email us directly
-            </a>
           </div>
         </div>
       </section>
@@ -330,17 +327,15 @@ const LandingPage = () => {
             <ul className="space-y-2 text-sm text-ink-500">
               <li><a href="#about" className="hover:text-ink-900">About</a></li>
               <li><a href="#contact" className="hover:text-ink-900">Contact</a></li>
-              <li><a href="/privacy" className="hover:text-ink-900">Privacy Policy</a></li>
-              <li><a href="/terms" className="hover:text-ink-900">Terms</a></li>
             </ul>
           </div>
           <div>
             <p className="section-label mb-3">Follow</p>
             <div className="flex items-center gap-3">
-              <a href="#" aria-label="Github" className="w-8 h-8 rounded-lg bg-cream-100 flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-cream-200">
+              <a href="https://github.com/PriyanshiYaduvanshi" aria-label="Github" className="w-8 h-8 rounded-lg bg-cream-100 flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-cream-200">
                 <Github size={15} />
               </a>
-              <a href="#" aria-label="LinkedIn" className="w-8 h-8 rounded-lg bg-cream-100 flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-cream-200">
+              <a href="https://www.linkedin.com/in/priyanshi-yaduvanshi-6b5bb2365/" aria-label="LinkedIn" className="w-8 h-8 rounded-lg bg-cream-100 flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-cream-200">
                 <Linkedin size={15} />
               </a>
             </div>
