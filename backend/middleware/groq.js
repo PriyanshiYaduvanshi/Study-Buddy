@@ -11,10 +11,11 @@ const MODEL = 'openai/gpt-oss-20b';
  * can request more room.
  */
 const chat = async (systemPrompt, userMessage, temperature = 0.7, maxTokens = 1024) => {
-  const completion = await groq.chat.completions.create({
+    const completion = await groq.chat.completions.create({
     model: MODEL,
     temperature,
     max_tokens: maxTokens,
+    reasoning_effort: 'low',
     messages: [
       { role: 'system', content: systemPrompt },
       { role: 'user',   content: userMessage  },
@@ -31,6 +32,7 @@ const chatWithHistory = async (systemPrompt, messages) => {
     model: MODEL,
     temperature: 0.7,
     max_tokens: 1024,
+    reasoning_effort: 'low',
     messages: [
       { role: 'system', content: systemPrompt },
       ...messages.map((m) => ({

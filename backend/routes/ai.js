@@ -78,6 +78,7 @@ const difficultyGuidance = {
   medium: 'Test applied understanding — questions should require connecting two or more concepts, not just recall.',
   hard: 'Make questions genuinely challenging — edge cases, subtle distinctions, multi-step reasoning, or comparing closely related concepts.',
 };
+const TOKENS_PER_QUESTION = { easy: 130, medium: 180, hard: 230 };
 
 router.post('/quiz', async (req, res) => {
   try {
@@ -100,7 +101,7 @@ router.post('/quiz', async (req, res) => {
 
     const system = `You are a quiz generator. Create exactly ${count} multiple-choice questions on the topic "${topic.trim()}"
 at a ${level.toUpperCase()} difficulty level. ${difficultyGuidance[level]}
-Return ONLY valid JSON in this exact format (no markdown, no extra text):
+Return ONLY valid JSON in this exact format (no markdown, no extra text). Ensure all strings are properly escaped — use \\" for quotes inside text, and never include unescaped apostrophes or newlines that would break JSON parsing:
 {
   "questions": [
     {
@@ -114,13 +115,25 @@ Return ONLY valid JSON in this exact format (no markdown, no extra text):
 }
 The "questions" array must contain exactly ${count} items, numbered 1 to ${count}.`;
 
-    // Roughly ~110 tokens per question (question + 4 options + explanation) plus headroom.
-    const maxTokens = Math.min(8000, 800 + count * 130);
+        // Token budget scales with both question count and difficulty (harder = longer per question).
+    const maxTokens = Math.min(15000, 800 + count * TOKENS_PER_QUESTION[level]);
 
-    const response = await chat(system, `Generate the quiz now: topic="${topic.trim()}", questions=${count}, difficulty=${level}.`, 0.6, maxTokens);
-    const jsonMatch = response.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('AI did not return valid JSON — try again');
-    const quizData = JSON.parse(jsonMatch[0]);
+        const userMsg = `Generate the quiz now: topic="${topic.trim()}", questions=${count}, difficulty=${level}.`;
+
+    const attemptParse = async () => {
+      const response = await chat(system, userMsg, 0.6, maxTokens);
+      const jsonMatch = response.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('The quiz response was too long and got cut off — try again.');
+      return JSON.parse(jsonMatch[0]);
+    };
+
+    let quizData;
+    try {
+      quizData = await attemptParse();
+    } catch (firstErr) {
+      // Malformed or truncated JSON on the first try — retry once before failing.
+      quizData = await attemptParse();
+    }
 
     if (!Array.isArray(quizData.questions) || quizData.questions.length === 0) {
       throw new Error('AI did not return any questions — try again');
